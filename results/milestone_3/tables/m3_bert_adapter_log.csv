@@ -1,0 +1,2 @@
+config,model,encoder,sampler,steps,guidance,resolution,n_images,seconds_total,sec_per_image,peak_vram_gb
+sd_bert_adapter,stable-diffusion-v1-5/stable-diffusion-v1-5,BERT + trained adapter,euler_a,30,7.5,512,500,2224.2,4.448,2.63
