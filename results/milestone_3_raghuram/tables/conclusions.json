@@ -1,0 +1,16 @@
+{
+  "lines": [
+    "Sample sizes: 1,000 generated images per model, scored against 2,000 held-out real photos (none of them the source photo of a prompt). Guidance sweep: 500 per value.",
+    "Real-photo floor at N=1,000: FID 47.68, IS 23.44, CLIP 0.3061.",
+    "SD 1.5 (CLIP-L): FID 63.30 [61.27, 65.28], IS 23.07 \u00b1 1.59, CLIP 0.3144 \u00b1 0.0017, 4.24 s/image.",
+    "SD 2.1-base (OpenCLIP-H): FID 63.82 [61.67, 66.11], IS 23.84 \u00b1 1.86, CLIP 0.3139 \u00b1 0.0017, 3.84 s/image.",
+    "SD 2.1-base minus SD 1.5, FID: +0.5230 [-1.0810, +1.9473] -> tie (95% interval crosses zero).",
+    "SD 2.1-base minus SD 1.5, CLIP: -0.0005 [-0.0019, +0.0009] -> tie (95% interval crosses zero).",
+    "CLIP-L penultimate minus last, FID: -0.2323 [-1.5259, +1.2980] -> tie (95% interval crosses zero).",
+    "CLIP-L penultimate minus last, CLIP: -0.0034 [-0.0047, -0.0021] -> last is better.",
+    "FID vs N: SD 1.5 drops 122.6 points from N=100 to N=1000; in 100% of N=1000 subsets SD 1.5 has the lower FID.",
+    "Seed check (N=500): seed-to-seed FID change -0.29 (SD 1.5), -0.87 (SD 2.1).",
+    "Guidance: lowest FID at w = 3, highest CLIP at w = 7.5; w = 1 gives CLIP 0.2727 vs 0.3153 at 7.5.",
+    "BERT without adapter: CLIP 0.1496 on 100 prompts vs 0.3115 for CLIP-L and 0.1408 for unrelated captions."
+  ]
+}
