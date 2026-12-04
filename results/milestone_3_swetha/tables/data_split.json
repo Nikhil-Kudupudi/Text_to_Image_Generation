@@ -1,0 +1,8 @@
+{
+  "prompt_images_val2017": 2000,
+  "reference_images_train2017": 10000,
+  "bridge_training_images_train2017": 108287,
+  "bridge_training_captions": 520838,
+  "overlap_reference_vs_bridge_training": 0,
+  "overlap_prompts_vs_train2017": 0
+}
