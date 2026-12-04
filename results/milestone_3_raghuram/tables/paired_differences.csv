@@ -1,5 +1,0 @@
-comparison,metric,diff,lo,hi,lower_is_better,verdict
-SD 2.1-base minus SD 1.5,FID,0.5230055740809121,-1.0809573894240834,1.9473089500697027,True,tie (95% interval crosses zero)
-SD 2.1-base minus SD 1.5,CLIP,-0.00047766268835403025,-0.0018823501886799932,0.0009270248701795936,False,tie (95% interval crosses zero)
-CLIP-L penultimate minus last,FID,-0.23228989617086881,-1.5258697683507145,1.2980284053649276,True,tie (95% interval crosses zero)
-CLIP-L penultimate minus last,CLIP,-0.0034207142889499664,-0.004719543270766735,-0.002121885307133198,False,last is better
