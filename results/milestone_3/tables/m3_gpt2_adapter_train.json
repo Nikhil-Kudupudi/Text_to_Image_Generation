@@ -1,0 +1,15 @@
+{
+  "train_images": 2500,
+  "train_captions": 5000,
+  "steps": 3000,
+  "batch_size": 4,
+  "lr": 0.0001,
+  "trainable_params": 15417600,
+  "train_minutes": 58.6,
+  "val_loss_final": 0.16471673488616945,
+  "val_loss_reference": {
+    "empty prompt": 0.16488360822200776,
+    "CLIP (SD's own encoder)": 0.16440930277109145
+  },
+  "gpu": "Tesla T4"
+}

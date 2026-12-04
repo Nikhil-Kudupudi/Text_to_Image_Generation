@@ -1,0 +1,70 @@
+[{"stream_name":"stderr","time":8.382685202,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.38276375,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.382770585,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.382774017,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.023591631,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.023644794,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.023651598,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.023655706,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":46.887812148,"data":"torch 2.11.0+cu130 | diffusers 0.42.0 | transformers 5.20.2\n"}
+,{"stream_name":"stdout","time":46.887882827,"data":"device  : cuda  Tesla T4\n"}
+,{"stream_name":"stdout","time":46.887889681,"data":"memory  : 14.6 GB\n"}
+,{"stream_name":"stdout","time":46.887894043,"data":"data    : /kaggle/input/datasets/kudupudinikhil/coco-processed/processed\n"}
+,{"stream_name":"stdout","time":46.887899328,"data":"outputs : /kaggle/working/outputs\n"}
+,{"stream_name":"stdout","time":46.912544096,"data":"smoke False | 500 prompts | batch 4 | CFG 7.5 | torch.float16\n"}
+,{"stream_name":"stdout","time":47.242931867,"data":"6,000 pairs -\u003e 500 sampled -\u003e 500 rendered here\n"}
+,{"stream_name":"stdout","time":47.24296335,"data":"wrote /kaggle/working/outputs/tables/m3_prompts.csv\n"}
+,{"stream_name":"stdout","time":47.242969468,"data":"\n"}
+,{"stream_name":"stdout","time":47.242974133,"data":"  000  scissors are resting on a roll of clear tape.\n"}
+,{"stream_name":"stdout","time":47.242978524,"data":"  001  an animal grazing on a lush field of green grass.\n"}
+,{"stream_name":"stdout","time":47.242982851,"data":"  002  a newly married couple cutting up a giant hot dog cake.\n"}
+,{"stream_name":"stdout","time":47.24298703,"data":"  003  two little girls sitting on the side of a white boat.\n"}
+,{"stream_name":"stdout","time":47.242991287,"data":"  004  a man in a wet suit riding a wave on a surfboard.\n"}
+,{"stream_name":"stderr","time":47.748736026,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":47.748785094,"data":"\n"}
+,{"stream_name":"stderr","time":47.748790690999996,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":71.726983856,"data":"last         prompt (500, 77, 768)  negative (1, 77, 768)\n"}
+,{"stream_name":"stdout","time":71.727040748,"data":"penultimate  prompt (500, 77, 768)  negative (1, 77, 768)\n"}
+,{"stream_name":"stdout","time":71.727047634,"data":"norm(hidden_states[-1]) vs last_hidden_state: max |diff| 0.0e+00\n"}
+,{"stream_name":"stdout","time":71.727053182,"data":"last vs penultimate, mean |diff|: 0.426\n"}
+,{"stream_name":"stdout","time":98.518391489,"data":"loaded stable-diffusion-v1-5/stable-diffusion-v1-5 in 26.7s | latents (4, 64, 64) | beta_schedule scaled_linear\n"}
+,{"stream_name":"stdout","time":98.518459259,"data":"sd_baseline: 0 already on disk, 500 to render\n"}
+,{"stream_name":"stdout","time":3898.593743763,"data":"  500 images, 7.6 s/image, peak 2.63 GB\n"}
+,{"stream_name":"stdout","time":3898.593791547,"data":"sd_tuned: 0 already on disk, 500 to render\n"}
+,{"stream_name":"stdout","time":6201.755139469,"data":"  500 images, 4.606 s/image, peak 2.63 GB\n"}
+,{"stream_name":"stdout","time":6201.755188142,"data":"sd_tuned_clipskip2: 0 already on disk, 500 to render\n"}
+,{"stream_name":"stdout","time":8509.092349871,"data":"  500 images, 4.614 s/image, peak 2.63 GB\n"}
+,{"stream_name":"stderr","time":8540.482121816,"data":"An error occurred while trying to fetch /root/.cache/huggingface/hub/models--CompVis--ldm-text2im-large-256/snapshots/30de525ca11a880baea4962827fb6cb0bb268955/unet: Error no file named diffusion_pytorch_model.safetensors found in directory /root/.cache/huggingface/hub/models--CompVis--ldm-text2im-large-256/snapshots/30de525ca11a880baea4962827fb6cb0bb268955/unet.\n"}
+,{"stream_name":"stderr","time":8540.482193288,"data":"\n"}
+,{"stream_name":"stderr","time":8540.482199384,"data":"An error occurred while trying to fetch /root/.cache/huggingface/hub/models--CompVis--ldm-text2im-large-256/snapshots/30de525ca11a880baea4962827fb6cb0bb268955/unet: Error no file named diffusion_pytorch_model.safetensors found in directory /root/.cache/huggingface/hub/models--CompVis--ldm-text2im-large-256/snapshots/30de525ca11a880baea4962827fb6cb0bb268955/unet.\n"}
+,{"stream_name":"stderr","time":8542.127872398,"data":"An error occurred while trying to fetch /root/.cache/huggingface/hub/models--CompVis--ldm-text2im-large-256/snapshots/30de525ca11a880baea4962827fb6cb0bb268955/vqvae: Error no file named diffusion_pytorch_model.safetensors found in directory /root/.cache/huggingface/hub/models--CompVis--ldm-text2im-large-256/snapshots/30de525ca11a880baea4962827fb6cb0bb268955/vqvae.\n"}
+,{"stream_name":"stderr","time":8542.127924402,"data":"\n"}
+,{"stream_name":"stderr","time":8542.127930046,"data":"An error occurred while trying to fetch /root/.cache/huggingface/hub/models--CompVis--ldm-text2im-large-256/snapshots/30de525ca11a880baea4962827fb6cb0bb268955/vqvae: Error no file named diffusion_pytorch_model.safetensors found in directory /root/.cache/huggingface/hub/models--CompVis--ldm-text2im-large-256/snapshots/30de525ca11a880baea4962827fb6cb0bb268955/vqvae.\n"}
+,{"stream_name":"stdout","time":8543.14379033,"data":"scheduler DDIMScheduler | latents (4, 32, 32)\n"}
+,{"stream_name":"stdout","time":8543.14382547,"data":"ldm_bert: 0 already on disk, 500 to render\n"}
+,{"stream_name":"stdout","time":9507.929791853,"data":"  500 images, 1.929 s/image, peak 3.41 GB\n"}
+,{"stream_name":"stdout","time":9530.021765959,"data":"amused: 0 already on disk, 500 to render\n"}
+,{"stream_name":"stdout","time":10354.3014435,"data":"  500 images, 1.648 s/image, peak 2.17 GB\n"}
+,{"stream_name":"stdout","time":10354.617805976,"data":"            config                                       model                         encoder          sampler  steps  guidance  resolution  n_images  seconds_total  sec_per_image  peak_vram_gb\n"}
+,{"stream_name":"stdout","time":10354.617833308,"data":"       sd_baseline stable-diffusion-v1-5/stable-diffusion-v1-5        CLIP ViT-L/14 last layer             pndm     50       7.5         512       500         3800.0          7.600          2.63\n"}
+,{"stream_name":"stdout","time":10354.61783899,"data":"          sd_tuned stable-diffusion-v1-5/stable-diffusion-v1-5        CLIP ViT-L/14 last layer          euler_a     30       7.5         512       500         2303.1          4.606          2.63\n"}
+,{"stream_name":"stdout","time":10354.617843949,"data":"sd_tuned_clipskip2 stable-diffusion-v1-5/stable-diffusion-v1-5 CLIP ViT-L/14 penultimate layer          euler_a     30       7.5         512       500         2307.0          4.614          2.63\n"}
+,{"stream_name":"stdout","time":10354.617849158,"data":"          ldm_bert               CompVis/ldm-text2im-large-256                        LDM-BERT             ddim     50       7.5         256       500          964.5          1.929          3.41\n"}
+,{"stream_name":"stdout","time":10354.617865501,"data":"            amused                           amused/amused-256                   CLIP ViT-L/14 masked unmasking     12       7.5         256       500          824.0          1.648          2.17\n"}
+,{"stream_name":"stdout","time":10354.617869362,"data":"\n"}
+,{"stream_name":"stdout","time":10354.617872436,"data":"total rendering time this session: 170.0 min\n"}
+,{"stream_name":"stdout","time":10354.617875695,"data":"images on disk: {'sd_baseline': 500, 'sd_tuned': 500, 'sd_tuned_clipskip2': 500, 'ldm_bert': 500, 'amused': 500}\n"}
+,{"stream_name":"stdout","time":10356.808042391,"data":"/kaggle/working/outputs/plots/m3_render_models_preview.png\n"}
+,{"stream_name":"stdout","time":10356.80807333,"data":"/kaggle/working/outputs/plots/m3_render_models_time.png\n"}
+,{"stream_name":"stderr","time":10363.081647967,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":10363.081672917,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":10363.263986758,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":10363.264007158,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":10364.041520935,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":10364.192392778,"data":"[NbConvertApp] Writing 2246946 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":10366.65866844,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":10367.305947589,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":10367.305990831,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":10367.306711044,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":10367.306952879,"data":"[NbConvertApp] Writing 672559 bytes to __results__.html\n"}
+]

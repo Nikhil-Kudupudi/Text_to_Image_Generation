@@ -227,3 +227,4 @@ outputs/
 
 *.pdf
 *.docx
+app/*
