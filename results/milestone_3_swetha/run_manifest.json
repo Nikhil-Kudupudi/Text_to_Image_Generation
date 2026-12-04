@@ -1,0 +1,144 @@
+{
+  "profile": "full",
+  "seed": 42,
+  "config": {
+    "n_main": 2000,
+    "n_encoder": 1000,
+    "n_sweep": 500,
+    "n_reference": 10000,
+    "guidance_main": 7.5,
+    "guidance_grid": [
+      1.0,
+      3.0,
+      5.0,
+      7.5,
+      10.0,
+      14.0
+    ],
+    "steps": 20,
+    "reference_sampler_steps": 50,
+    "render_batch": 8,
+    "feature_batch": 32,
+    "detector_batch": 4,
+    "bridge_steps": 3000,
+    "bridge_batch": 128,
+    "bridge_val_captions": 2048,
+    "bridge_stat_captions": 4096,
+    "bridge_depth": 3,
+    "bridge_lr": 0.0002,
+    "bridge_val_every": 250,
+    "complexity_strata": 3,
+    "n_boot": 1000,
+    "n_boot_set": 100,
+    "curve_min_n": 250,
+    "curve_points": 7,
+    "curve_reps": 10,
+    "kid_subsets": 100,
+    "kid_subset_size": 1000,
+    "pr_k": 5,
+    "rprecision_candidates": 100,
+    "min_category_support": 20,
+    "gallery_rows": 6
+  },
+  "repositories": {
+    "sd15": "stable-diffusion-v1-5/stable-diffusion-v1-5"
+  },
+  "judges": {
+    "clip_l": "openai/clip-vit-large-patch14",
+    "openclip_h": "laion/CLIP-ViT-H-14-laion2B-s32B-b79K",
+    "siglip": "google/siglip-so400m-patch14-384"
+  },
+  "dinov2": "facebook/dinov2-large",
+  "detector": "google/owlv2-base-patch16-ensemble",
+  "conditions": {
+    "sd15__native__w7.5__dpmpp": {
+      "label": "SD 1.5",
+      "prompts": 2000
+    },
+    "sd21__native__w7.5__dpmpp": {
+      "label": "SD 2.1-base",
+      "prompts": 2000
+    },
+    "sd15__native__w1__dpmpp": {
+      "label": "SD 1.5, w=1",
+      "prompts": 500
+    },
+    "sd15__native__w3__dpmpp": {
+      "label": "SD 1.5, w=3",
+      "prompts": 500
+    },
+    "sd15__native__w5__dpmpp": {
+      "label": "SD 1.5, w=5",
+      "prompts": 500
+    },
+    "sd15__native__w10__dpmpp": {
+      "label": "SD 1.5, w=10",
+      "prompts": 500
+    },
+    "sd15__native__w14__dpmpp": {
+      "label": "SD 1.5, w=14",
+      "prompts": 500
+    },
+    "sd21__native__w1__dpmpp": {
+      "label": "SD 2.1-base, w=1",
+      "prompts": 500
+    },
+    "sd21__native__w3__dpmpp": {
+      "label": "SD 2.1-base, w=3",
+      "prompts": 500
+    },
+    "sd21__native__w5__dpmpp": {
+      "label": "SD 2.1-base, w=5",
+      "prompts": 500
+    },
+    "sd21__native__w10__dpmpp": {
+      "label": "SD 2.1-base, w=10",
+      "prompts": 500
+    },
+    "sd21__native__w14__dpmpp": {
+      "label": "SD 2.1-base, w=14",
+      "prompts": 500
+    },
+    "sd15__clip_l_penultimate__w7.5__dpmpp": {
+      "label": "SD 1.5, CLIP ViT-L/14, penultimate layer",
+      "prompts": 1000
+    },
+    "sd15__bert_bridge__w7.5__dpmpp": {
+      "label": "SD 1.5, BERT-base + bridge",
+      "prompts": 1000
+    },
+    "sd15__openclip_h_bridge__w7.5__dpmpp": {
+      "label": "SD 1.5, OpenCLIP ViT-H/14 + bridge",
+      "prompts": 1000
+    },
+    "sd15__native__w7.5__pndm": {
+      "label": "SD 1.5, PNDM, 50 steps",
+      "prompts": 500
+    }
+  },
+  "data": {
+    "prompt_images_val2017": 2000,
+    "reference_images_train2017": 10000,
+    "bridge_training_images_train2017": 108287,
+    "bridge_training_captions": 520838,
+    "overlap_reference_vs_bridge_training": 0,
+    "overlap_prompts_vs_train2017": 0
+  },
+  "image_size": 512,
+  "stratum_labels": [
+    "0\u20132 object types",
+    "3 object types",
+    "4+ object types"
+  ],
+  "versions": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "diffusers": "0.42.0",
+    "transformers": "5.20.2",
+    "torch-fidelity": "0.4.0"
+  },
+  "hardware": [
+    "Tesla T4",
+    "Tesla T4"
+  ]
+}

@@ -1,0 +1,23 @@
+# Findings
+
+- Metric validation against torch-fidelity: every check passed (FID and KID implementations agree).
+- Sample size: 2,000 generated images per model scored against 10,000 real train2017 photos (disjoint from every prompt). FID at N=2,000 still carries a bias of +5.64 (SD 1.5) and +5.57 (SD 2.1-base) over the extrapolated FID∞, so FID is compared only between sets of equal N. The model ranking agrees with the full-set ranking in ≥95% of random subsets from N=707 upward.
+- Realism (SD 1.5 vs SD 2.1-base, N=2,000): FID 32.86 vs 34.23 (FID∞ 27.22 vs 28.67; real-photo floor 20.69), IS 29.94 vs 28.09, FD-DINOv2 380.1 vs 413.4. Paired verdicts: FID SD 1.5 better; FD_DINOv2 SD 1.5 better; KID_x1e3 no detectable difference.
+- Fidelity vs diversity: precision 0.856 vs 0.852, recall 0.781 vs 0.747 (real photos: 0.925 / 0.919).
+- Judge dependence: CLIP ViT-L/14 (shares encoder with SD 1.5) → SD 1.5 better (-0.0030 [-0.0042, -0.0018]); OpenCLIP ViT-H/14 (shares encoder with SD 2.1-base) → SD 2.1-base better (+0.0152 [+0.0134, +0.0171]); SigLIP So400m (shares encoder with none) → SD 2.1-base better (+0.0065 [+0.0053, +0.0077]).
+- Object grounding (detector calibrated on real photos, F1 0.68): requested objects found in 78.5% (SD 1.5) and 80.2% (SD 2.1-base) of cases, against 80.1% in the real photos; difference 0.017 [0.002, 0.033] → SD 2.1-base better.
+- Sampler: DPM-Solver++ 2M, 20 steps is 2.75× faster than PNDM, 50 steps; FID: no detectable difference; KID × 10³: no detectable difference; alignment (CLIP ViT-L/14): no detectable difference; alignment (OpenCLIP ViT-H/14): no detectable difference; alignment (SigLIP So400m): no detectable difference.
+- Guidance (SD 1.5): FID is lowest at w=3 and neutral alignment highest at w=7.5; precision 0.90→0.89 and recall 0.65→0.85 from w=1 to w=14. Recommended w = 7.5.
+- Guidance (SD 2.1-base): FID is lowest at w=3 and neutral alignment highest at w=7.5; precision 0.92→0.89 and recall 0.68→0.83 from w=1 to w=14. Recommended w = 7.5.
+- Embedding choice — CLIP ViT-L/14, penultimate layer vs CLIP ViT-L/14 (native), alignment (SigLIP So400m): -0.0048 [-0.0065, -0.0030] → CLIP ViT-L/14 (native) better.
+- Embedding choice — CLIP ViT-L/14, penultimate layer vs CLIP ViT-L/14 (native), FID: -0.3295 [-2.3328, +0.4659] → no detectable difference.
+- Embedding choice — BERT-base + bridge vs CLIP ViT-L/14 (native), alignment (SigLIP So400m): -0.0228 [-0.0250, -0.0206] → CLIP ViT-L/14 (native) better.
+- Embedding choice — BERT-base + bridge vs CLIP ViT-L/14 (native), FID: -1.0015 [-3.2038, -0.4895] → BERT-base + bridge better.
+- Embedding choice — OpenCLIP ViT-H/14 + bridge vs CLIP ViT-L/14 (native), alignment (SigLIP So400m): -0.0127 [-0.0146, -0.0108] → CLIP ViT-L/14 (native) better.
+- Embedding choice — OpenCLIP ViT-H/14 + bridge vs CLIP ViT-L/14 (native), FID: -0.6828 [-2.8654, -0.0543] → OpenCLIP ViT-H/14 + bridge better.
+- Embedding choice — SD 2.1-base (own denoiser) vs CLIP ViT-L/14 (native), alignment (SigLIP So400m): +0.0062 [+0.0045, +0.0079] → SD 2.1-base (own denoiser) better.
+- Embedding choice — SD 2.1-base (own denoiser) vs CLIP ViT-L/14 (native), FID: +0.4754 [-1.7456, +1.0347] → no detectable difference.
+- Decomposition of SD 2.1-base − SD 1.5 in alignment (SigLIP So400m): total +0.0062 = text encoder -0.0127 + denoiser +0.0189.
+- Decomposition of SD 2.1-base − SD 1.5 in object recall: total +0.0166 = text encoder -0.0335 + denoiser +0.0500.
+- Decomposition of SD 2.1-base − SD 1.5 in FID: total +0.4754 = text encoder -0.6828 + denoiser +1.1582.
+- Decomposition of SD 2.1-base − SD 1.5 in KID × 10³: total +0.1814 = text encoder +0.0895 + denoiser +0.0918.
