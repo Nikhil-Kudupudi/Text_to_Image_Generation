@@ -3,6 +3,8 @@
 Generating images from text with Transformer text encoders and diffusion models, on COCO 2017
 captions.
 
+A team project: 4 contributors on GitHub (Nikhil-Kudupudi, hemanthsrinivas1, pjraghuram, Swetha-Jalluri).
+
 **This branch is the Kaggle/Colab upload.** Each notebook is self-contained: there is no `src/`
 package, nothing to clone, nothing to install in editable mode. Upload a single `.ipynb` and run it.
 
@@ -92,8 +94,7 @@ Where the same idea appears in more than one encoder the functions are named apa
 all three at once and a single `encode_text` would shadow the other two.
 
 On Kaggle everything written lands under **`/kaggle/working/`** — artefacts in
-`/kaggle/working/outputs/` (plots, tables, generated images, the sweep) and milestone 1's data in
-The Dataset is read **in place** from `/kaggle/input/`: nothing is ever written under it, so there
+`/kaggle/working/outputs/` (plots, tables, generated images, the sweep). The Dataset is read **in place** from `/kaggle/input/`: nothing is ever written under it, so there
 is no copy. The setup cell searches all of `/kaggle/input` for it, however deeply it is nested, so a
 path like `/kaggle/input/datasets/<owner>/<slug>/processed/` is found automatically.
 
@@ -169,6 +170,24 @@ python -c "import torch; print(torch.cuda.get_device_capability(0), torch.cuda.g
 ```
 
 The capability tuple must appear in the arch list — `(12, 0)` means `sm_120` has to be there.
+
+## Demo app
+
+[`demo/app.py`](demo/app.py) is a small Gradio app: type a prompt, pick a model (SD 1.5 baseline /
+tuned / tuned + clip-skip 2, the BERT and GPT-2 adapters, LDM-BERT, aMUSEd), and generate an image.
+It also browses the already-rendered milestone 3 images. It is self-contained; nothing else depends
+on it.
+
+```bash
+uv sync
+uv run python demo/app.py
+```
+
+- Models download from Hugging Face on first use; a GPU is strongly recommended.
+- The adapter options load `bert_to_clip.pt` / `gpt2_to_clip.pt` from `outputs/milestone_3/adapter/`,
+  and the gallery reads `outputs/milestone_3/`. These come from the milestone 3 notebooks and are
+  not committed to the repo.
+- Set `PRELOAD=0` to skip loading SD 1.5 and the adapters at startup.
 
 ## Documentation
 
