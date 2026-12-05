@@ -1,0 +1,66 @@
+torch 2.11.0+cu128 | torchmetrics 1.9.0 | torch-fidelity 0.4.0 | transformers 5.22.1
+device  : cuda  (NVIDIA GeForce RTX 5060 Laptop GPU)
+data    : data\processed
+renders : outputs\milestone_3
+outputs : outputs\milestone_3
+smoke   : False
+seed 42 | limit None | batch 50 | common res 256 | IS splits 10
+
+real reference photos: 3,000   render logs: 4
+W1130 22:20:58.536000 37668 C:\Users\nikhi\.venvs\t2i\Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+real FID features: 3,000 photos in 24s
+real photos, models   N= 500  IS 16.90 ± 0.98   CLIP 0.3060   (5s)
+real photos, guidance N= 200  IS 10.21 ± 1.41   CLIP 0.3056   (2s)
+sd_baseline          N= 500  FID    81.01  IS 18.07 ± 1.70  CLIP 0.3125  (11s)
+sd_tuned             N= 500  FID    83.94  IS 16.66 ± 1.67  CLIP 0.3158  (10s)
+sd_tuned_clipskip2   N= 500  FID    84.44  IS 16.02 ± 1.44  CLIP 0.3094  (10s)
+ldm_bert             N= 500  FID   101.12  IS 13.71 ± 1.21  CLIP 0.3027  (7s)
+amused               N= 500  FID   106.15  IS 11.18 ± 1.08  CLIP 0.3041  (7s)
+sd_bert_adapter      N= 500  FID    84.02  IS 13.61 ± 1.26  CLIP 0.2758  (10s)
+sd_gpt2_adapter      N= 500  FID    95.79  IS 10.08 ± 1.29  CLIP 0.2282  (10s)
+sweep_g1             N= 200  FID   155.86  IS  7.88 ± 0.79  CLIP 0.2710  (4s)
+sweep_g3             N= 200  FID   131.10  IS 10.20 ± 0.93  CLIP 0.3120  (4s)
+sweep_g5             N= 200  FID   132.87  IS  9.94 ± 1.20  CLIP 0.3175  (4s)
+sweep_g7.5           N= 200  FID   134.94  IS 10.30 ± 1.04  CLIP 0.3162  (4s)
+sweep_g11            N= 200  FID   137.06  IS  9.44 ± 0.85  CLIP 0.3139  (4s)
+sweep_g15            N= 200  FID   137.35  IS  9.82 ± 1.03  CLIP 0.3148  (4s)
+shared prompts : 200
+mean CLIP      : sd_tuned 0.3162   sweep_g7.5 0.3162
+per-image gap  : mean 0.0000   max 0.0000
+OK: same setting, same images
+outputs\milestone_3\plots\m3_fid_is_bars.png
+outputs\milestone_3\plots\m3_clip_alignment.png
+outputs\milestone_3\plots\m3_guidance_sensitivity.png
+outputs\milestone_3\plots\m3_embedding_choice.png
+outputs\milestone_3\plots\m3_quality_vs_alignment.png
+outputs\milestone_3\plots\m3_ranking.png
+outputs\milestone_3\plots\m3_prompt_grid.png
+outputs\milestone_3\plots\m3_guidance_grid.png
+outputs\milestone_3\plots\m3_best_worst_alignment.png
+ question  overall_rank                   label  rank_FID  rank_IS  rank_CLIP  avg_rank      FID  IS_mean  CLIP_mean  sec_per_image
+   models             1             SD baseline       1.0      1.0        2.0    1.3333  81.0091  18.0684     0.3125          7.600
+   models             2                SD tuned       2.0      2.0        1.0    1.6667  83.9352  16.6631     0.3158          4.606
+   models             3      SD tuned clip-skip       4.0      3.0        3.0    3.3333  84.4357  16.0241     0.3094          4.614
+   models             4   SD tuned BERT adapter       3.0      5.0        6.0    4.6667  84.0223  13.6124     0.2758          4.448
+   models             5                LDM-BERT       6.0      4.0        5.0    5.0000 101.1168  13.7143     0.3027          1.929
+   models             6                  aMUSEd       7.0      6.0        4.0    5.6667 106.1519  11.1826     0.3041          1.648
+   models             7  SD tuned GPT-2 adapter       5.0      7.0        7.0    6.3333  95.7858  10.0839     0.2282          4.885
+ guidance             1                     g=5       2.0      3.0        1.0    2.0000 132.8659   9.9353     0.3175          4.055
+ guidance             2                   g=7.5       3.0      1.0        2.0    2.0000 134.9381  10.2985     0.3162          4.051
+ guidance             3                     g=3       1.0      2.0        5.0    2.6667 131.0964  10.2009     0.3120          4.058
+ guidance             4                    g=15       5.0      4.0        3.0    4.0000 137.3513   9.8173     0.3148          4.051
+ guidance             5                    g=11       4.0      5.0        4.0    4.3333 137.0645   9.4358     0.3139          4.052
+ guidance             6                     g=1       6.0      6.0        6.0    6.0000 155.8560   7.8782     0.2710          2.304
+embedding             1       CLIP-L last layer       1.0      1.0        1.0    1.0000  83.9352  16.6631     0.3158          4.606
+embedding             2      CLIP-L penultimate       3.0      2.0        2.0    2.3333  84.4357  16.0241     0.3094          4.614
+embedding             3  BERT + trained adapter       2.0      4.0        4.0    3.3333  84.0223  13.6124     0.2758          4.448
+embedding             4      BERT (LDM, 256 px)       5.0      3.0        3.0    3.6667 101.1168  13.7143     0.3027          1.929
+embedding             5 GPT-2 + trained adapter       4.0      5.0        5.0    4.6667  95.7858  10.0839     0.2282          4.885 
+
+best overall model    : SD baseline  (average rank 1.33; FID 81.01, IS 18.07, CLIP 0.3125)
+                        best per metric: FID SD baseline, IS SD baseline, CLIP SD tuned
+best guidance scale   : g=5  (average rank 2.00; FID 132.87, IS 9.94, CLIP 0.3175)
+                        best per metric: FID g=3, IS g=7.5, CLIP g=5
+best embedding choice : CLIP-L last layer  (average rank 1.00; FID 83.94, IS 16.66, CLIP 0.3158)
+                        best per metric: FID CLIP-L last layer, IS CLIP-L last layer, CLIP CLIP-L last layer
+fastest model         : aMUSEd  (1.65 s/image)

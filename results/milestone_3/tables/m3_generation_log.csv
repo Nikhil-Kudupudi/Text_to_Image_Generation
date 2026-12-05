@@ -1,0 +1,6 @@
+config,model,encoder,sampler,steps,guidance,resolution,n_images,seconds_total,sec_per_image,peak_vram_gb
+sd_baseline,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 last layer,pndm,50,7.5,512,500,3800.0,7.6,2.63
+sd_tuned,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 last layer,euler_a,30,7.5,512,500,2303.1,4.606,2.63
+sd_tuned_clipskip2,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 penultimate layer,euler_a,30,7.5,512,500,2307.0,4.614,2.63
+ldm_bert,CompVis/ldm-text2im-large-256,LDM-BERT,ddim,50,7.5,256,500,964.5,1.929,3.41
+amused,amused/amused-256,CLIP ViT-L/14,masked unmasking,12,7.5,256,500,824.0,1.648,2.17

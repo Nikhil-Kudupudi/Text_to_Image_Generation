@@ -1,0 +1,55 @@
+[{"stream_name":"stderr","time":6.815080632,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.815157451,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.815165442,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.8151700680000005,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.386391853,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.386455471,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.386462166,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.386478624,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":37.757533781,"data":"torch 2.11.0+cu130 | diffusers 0.42.0 | transformers 5.20.2\n"}
+,{"stream_name":"stdout","time":37.757565234,"data":"device  : cuda  Tesla T4\n"}
+,{"stream_name":"stdout","time":37.757570458000004,"data":"data    : /kaggle/input/datasets/kudupudinikhil/coco-processed/processed\n"}
+,{"stream_name":"stdout","time":37.757575063,"data":"outputs : /kaggle/working/outputs\n"}
+,{"stream_name":"stdout","time":37.782301159,"data":"smoke False | 3000 steps x batch 4 | lr 0.0001 | render 500\n"}
+,{"stream_name":"stdout","time":38.054292306,"data":"train : 2,500 images, 5,000 captions\n"}
+,{"stream_name":"stdout","time":38.05433739,"data":"val   : 100 held-out captions | render: 500 held-out captions\n"}
+,{"stream_name":"stderr","time":38.545274232,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":38.545316067,"data":"\n"}
+,{"stream_name":"stderr","time":38.545320864,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":122.248402992,"data":"text encoders done in 84s | BERT train (5000, 77, 768)\n"}
+,{"stream_name":"stdout","time":710.672109026,"data":"stable-diffusion-v1-5/stable-diffusion-v1-5 | 2,500 train latents + 100 val in 563s | latent (4, 64, 64)\n"}
+,{"stream_name":"stdout","time":710.869397078,"data":"trainable parameters: 15.4 M\n"}
+,{"stream_name":"stdout","time":710.869430318,"data":"step-0 output equals the empty prompt: True\n"}
+,{"stream_name":"stdout","time":726.195019922,"data":"{'empty prompt': 0.16488, \"CLIP (SD's own encoder)\": 0.16441}\n"}
+,{"stream_name":"stdout","time":3963.099071965,"data":"trained 3000 steps in 53.9 min (1.08 s/step, includes validation and samples)\n"}
+,{"stream_name":"stdout","time":3963.099108735,"data":"saved /kaggle/working/outputs/adapter/bert_to_clip.pt\n"}
+,{"stream_name":"stdout","time":3965.753043514,"data":"sd_bert_adapter: 0 already on disk, 500 to render\n"}
+,{"stream_name":"stdout","time":6189.942332455,"data":"         config                                       model                encoder sampler  steps  guidance  resolution  n_images  seconds_total  sec_per_image  peak_vram_gb\n"}
+,{"stream_name":"stdout","time":6189.942386927,"data":"sd_bert_adapter stable-diffusion-v1-5/stable-diffusion-v1-5 BERT + trained adapter euler_a     30       7.5         512       500         2224.2          4.448          2.63\n"}
+,{"stream_name":"stdout","time":6189.942394691,"data":"{\n"}
+,{"stream_name":"stdout","time":6189.942399003,"data":"  \"train_images\": 2500,\n"}
+,{"stream_name":"stdout","time":6189.942415089,"data":"  \"train_captions\": 5000,\n"}
+,{"stream_name":"stdout","time":6189.942419326,"data":"  \"steps\": 3000,\n"}
+,{"stream_name":"stdout","time":6189.942422541,"data":"  \"batch_size\": 4,\n"}
+,{"stream_name":"stdout","time":6189.942426347,"data":"  \"lr\": 0.0001,\n"}
+,{"stream_name":"stdout","time":6189.942429535,"data":"  \"trainable_params\": 15417600,\n"}
+,{"stream_name":"stdout","time":6189.942432793,"data":"  \"train_minutes\": 53.9,\n"}
+,{"stream_name":"stdout","time":6189.942436061,"data":"  \"val_loss_final\": 0.16455518960952759,\n"}
+,{"stream_name":"stdout","time":6189.942439642,"data":"  \"val_loss_reference\": {\n"}
+,{"stream_name":"stdout","time":6189.942443069,"data":"    \"empty prompt\": 0.16488360822200776,\n"}
+,{"stream_name":"stdout","time":6189.942446798,"data":"    \"CLIP (SD's own encoder)\": 0.16440930277109145\n"}
+,{"stream_name":"stdout","time":6189.942450541,"data":"  },\n"}
+,{"stream_name":"stdout","time":6189.942454031,"data":"  \"gpu\": \"Tesla T4\"\n"}
+,{"stream_name":"stdout","time":6189.942457546,"data":"}\n"}
+,{"stream_name":"stderr","time":6195.616211714,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":6195.616240541,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":6195.757757577,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":6195.757783443,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":6196.498824222,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":6196.639843615,"data":"[NbConvertApp] Writing 1849329 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":6199.190458595,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":6199.840393948,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":6199.840424357,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6199.840754833,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6199.841463941,"data":"[NbConvertApp] Writing 640937 bytes to __results__.html\n"}
+]
