@@ -44,6 +44,9 @@ MODELS = {
     "aMUSEd (256px, 12 steps)": dict(kind="amused", config="amused"),
 }
 
+# outputs/ is optional: adapter models need their trained .pt, so drop them when it's absent
+MODELS = {k: v for k, v in MODELS.items() if v["kind"] != "adapter" or (M3 / "adapter" / v["weights"]).is_file()}
+
 
 class TextToClip(nn.Module):  # copied from milestone-3-train-*-adapter; keys must match the .pt files
     def __init__(self, dim=768, layers=2, heads=8):
@@ -262,7 +265,7 @@ with gr.Blocks(title="Text-to-image models") as demo:
         for c in (prompt, model):
             c.change(token_info, [prompt, model], limit)
         demo.load(token_info, [prompt, model], limit)
-    with gr.Tab("Saved renders (milestone 3)"):
+    with gr.Tab("Saved renders (milestone 3)", visible=bool(GALLERY)):
         idx = gr.Slider(0, 499, value=0, step=1, label="Caption index")
         which = gr.CheckboxGroup(list(GALLERY), value=list(GALLERY)[:5], label="Configs")
         cap, gal = gr.Textbox(label="Caption", interactive=False), gr.Gallery(columns=4, height=520)
