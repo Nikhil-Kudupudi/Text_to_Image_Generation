@@ -227,4 +227,6 @@ outputs/
 
 *.pdf
 *.docx
+!docs/final_report.pdf
+!docs/final_report.docx
 app/*

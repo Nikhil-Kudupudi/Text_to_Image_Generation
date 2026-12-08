@@ -3,6 +3,12 @@
 Generating images from text with Transformer text encoders and diffusion models, on COCO 2017
 captions.
 
+IE 7615 Deep Learning for AI, Northeastern University — Hemanth Rajaboyina, Jaya Raghu Ram
+Penugonda, Nikhil Kudupudi, Sri Lakshmi Swetha Jalluri.
+
+**Final report** (IEEE format): [`docs/final_report.pdf`](docs/final_report.pdf)
+([`.docx`](docs/final_report.docx)).
+
 **This branch is the Kaggle/Colab upload.** Each notebook is self-contained: there is no `src/`
 package, nothing to clone, nothing to install in editable mode. Upload a single `.ipynb` and run it.
 
