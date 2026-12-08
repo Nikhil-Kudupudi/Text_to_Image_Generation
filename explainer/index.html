@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text-to-Image, Milestones 1–3</title>
+<meta name="claude:search" content="An interactive explainer of a text-to-image course project on COCO captions with Stable Diffusion 1.5. Readers click through the data pipeline, see how captions become embeddings, watch a step-by-step denoising simulation per sampler, compare guidance and scheduler settings, follow an adapter training loop, and explore FID, Inception Score and CLIP score results. Laid out like a scientific plate with live figures, bars, scatter plots and image galleries.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="top"><div class="wrap" id="nav">
+  <a href="#pipeline">Pipeline</a><a href="#m1">M1 · Data</a><a href="#anatomy">Text → numbers</a><a href="#denoise">Denoising</a>
+  <a href="#knobs">Samplers &amp; knobs</a><a href="#guidance">Guidance</a><a href="#training">Adapter training</a>
+  <a href="#scores">M3 · Scores</a><a href="#decisions">Decisions</a><a href="#findings">Findings</a>
+</div></nav>
+
+<header class="band" id="top"><div class="wrap">
+  <h1>A caption goes in, a 512×512 picture comes out. Here is every step we built, tuned and measured.</h1>
+  <p class="lede">IE 7615 text-to-image project on MS COCO 2017 captions. Milestone 1 curated the data and encoded the text, milestone 2 wired our encoder into Stable Diffusion 1.5 and swept 22 settings, milestone 3 rendered 4,700 images and scored them. Every number and image on this page comes from our own run logs, result tables and renders; nothing here was regenerated.</p>
+  <div class="grid4" id="heroStats"></div>
+</div></header>
+
+<section class="band" id="pipeline"><div class="wrap">
+  <h2>The pipeline, one caption at a time</h2>
+  <p>Pick a caption from the 500 evaluation captions and press <b>Run the data flow</b>. Each box is one stage; the colour on top says which milestone built it. Click any box to stop on it.</p>
+  <div class="row"><select id="flowCap" aria-label="Caption"></select><button class="go" id="flowRun">▶ Run the data flow</button></div>
+  <div class="strip" id="strip"></div>
+  <div class="flowpanel"><div class="pic" id="flowPic"></div><div id="flowInfo"></div></div>
+</div></section>
+
+<section class="band alt" id="m1"><div class="wrap">
+  <span class="tag m1">Milestone 1 · weeks 1–2</span>
+  <h2>Curating 6,000 clean caption–image pairs</h2>
+  <p>COCO val2017 has 5,000 photos with about five human captions each. We cleaned every caption, filtered, then drew 3,000 photos and kept two captions per photo. Two captions of the same photo ("siblings") give a free test of whether an encoder understands meaning: siblings should sit closer than random pairs.</p>
+  <div class="grid2">
+    <div><h3>The filter funnel</h3><div class="bars" id="funnel"></div>
+      <p class="note">Of the five filters only the duplicate filter removed anything: COCO captions were already clean of HTML and non-ASCII. Cleaning still changed 22,248 captions (21,332 needed lowercasing, 3,802 had stray whitespace).</p></div>
+    <div><h3>Checks that passed</h3><div class="grid3" id="m1Stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
+  </div>
+  <h3 style="margin-top:22px">Stored embeddings</h3>
+  <div class="scroll"><table id="embTable" class="stack"></table></div>
+  <p class="note">CLIP retrieval sanity check: given one of 500 captions, the right photo is ranked first 56.4% of the time against a chance rate of 0.2%. That is how we knew the CLIP features were wired correctly before generating anything.</p>
+</div></section>
+
+<section class="band" id="anatomy"><div class="wrap">
+  <h2>How a caption becomes numbers, and why the encoder matters</h2>
+  <p>A tokenizer splits the caption into pieces and pads it to CLIP's 77 slots. The text Transformer turns each slot into a 768-number vector, so Stable Diffusion receives a <b>77 × 768</b> grid called <span class="mono">prompt_embeds</span>. Below, the real stored vectors from milestone 1 and 2 for a caption, its sibling and an unrelated caption.</p>
+  <div class="tokens" id="tokens"></div>
+  <p class="hint" id="tokNote"></p>
+  <div class="row" id="encTabs"></div>
+  <div class="grid2">
+    <div><h3 id="encTitle"></h3><div id="heat"></div><p class="hint">Each strip is the first 48 numbers of the caption's vector, blue negative, red positive. These are the real stored values.</p><div id="encNums" class="mono"></div></div>
+    <div><h3>Can it tell a sibling from a stranger?</h3><div id="cosBars" class="bars"></div><p id="encLesson"></p></div>
+  </div>
+  <h3 style="margin-top:18px">Across all 6,000 captions: the sibling gap</h3>
+  <p>Gap = average cosine of sibling captions minus average cosine of random pairs. A big gap means the encoder spreads different scenes apart.</p>
+  <div class="bars" id="gapBars"></div>
+  <p class="note">CLIP's text tower is causally masked, just like GPT-2. What separates them is the training objective: CLIP learned to match captions to images, GPT-2 learned to predict the next word. That is why GPT-2 puts every caption at cosine ≈ 0.999.</p>
+</div></section>
+
+<section class="band alt" id="denoise"><div class="wrap">
+  <span class="tag m2">Milestone 2 · weeks 3–4</span>
+  <h2>Denoising, step by step, for each sampler</h2>
+  <p>Stable Diffusion starts from pure noise in a small latent space (4 × 64 × 64 = 16,384 numbers instead of 786,432 pixels) and removes noise over N steps. At every step the UNet runs twice, once with the caption and once with the empty prompt, and classifier-free guidance pushes the result toward the caption. The sampler (PNDM, DDIM, Euler…) decides which timesteps to visit and how to take each step.</p>
+  <div class="row" id="simSamplers"></div>
+  <div class="row"><select id="simPrompt" aria-label="Prompt"></select>
+    <button class="go" id="simPlay">▶ Play</button><button id="simStep">Step</button><button id="simReset">Reset</button><button id="simRace">Race all samplers</button></div>
+  <div class="sim">
+    <div><div class="pic" style="max-width:520px"><canvas id="simCanvas" width="512" height="512" aria-label="Denoising illustration"></canvas></div>
+      <div class="ticks" id="simTicks" aria-hidden="true"></div><div class="hint" style="display:flex;justify-content:space-between"><span>t = 0 (clean)</span><span>timesteps the sampler visits</span><span>t = 1000 (noise)</span></div></div>
+    <div>
+      <h3 id="simName"></h3><p id="simLine" class="hint"></p>
+      <dl class="readout" id="simRead"></dl>
+      <div class="meter" aria-hidden="true"><i id="mSig" style="background:var(--pru)"></i><i id="mNoi" style="background:var(--mute)"></i></div>
+      <div class="hint">signal share · noise share</div>
+      <p class="formula" id="simFormula"></p>
+      <p class="formula">ε = ε<sub>empty</sub> + g · (ε<sub>caption</sub> − ε<sub>empty</sub>), g = 7.5</p>
+    </div>
+  </div>
+  <div class="race" id="race"></div>
+  <p class="note">How this simulation is drawn: the end image is the real milestone-2 render for that sampler, prompt and starting noise. The in-between frames re-noise it with SD 1.5's actual noise schedule (scaled-linear β, "leading" spacing) at exactly the timesteps that sampler visits, and the clock uses the measured seconds per image on the T4. The real sampler works in latent space; the frames show what its estimate would look like at that noise level.</p>
+</div></section>
+
+<section class="band" id="knobs"><div class="wrap">
+  <h2>Samplers and noise-schedule knobs: what each one does</h2>
+  <p>22 configurations on 10 fixed captions, all from the same pre-generated starting latents (a CPU generator, so the noise is identical on any machine). Score = CLIP similarity between caption and image; real photos score 0.309. Click a sampler to see its renders next to the PNDM baseline.</p>
+  <div class="samplers" id="sampCards"></div>
+  <div id="sampImgs" style="margin-top:16px"></div>
+  <h3 style="margin-top:28px">Noise schedule: 12 combinations on DPM-Solver++ (20 steps)</h3>
+  <div class="grid2">
+    <div><div class="scroll"><table class="hm" id="schedTable"></table></div><div id="schedImgs" style="margin-top:12px"></div></div>
+    <div>
+      <p><b>Timestep spacing</b> decides which of the 1,000 training timesteps get visited. "Leading" (SD's legacy default) never starts at the noisiest step, so a little signal leaks in; "trailing" and "linspace" start at t = 999. Both scored 0.316 against leading's 0.303.</p>
+      <div class="fig" style="min-height:150px"><svg id="spacingSvg" role="img" aria-label="Timesteps visited per spacing"></svg></div>
+      <p><b>Karras sigmas</b> bunch steps near the clean end, which helps at low step counts; here it changed little (0.308). <b>Zero-terminal-SNR</b> rescales the schedule so the last step is pure noise. It is meant for v-prediction models; SD 1.5 predicts noise (ε), so it broke: saturated colour fields or NaN → black images (0.209). An incompatible setting, not a bad one.</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card stat"><b>212 s</b><span>per image for full DDPM, 1,000 steps</span></div>
+    <div class="card stat"><b>4.4 s</b><span>per image for DPM-Solver++, 20 steps</span></div>
+    <div class="card stat"><b>48×</b><span>the compute for no visible gain, so DDPM stayed an illustration</span></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="guidance"><div class="wrap">
+  <span class="tag m3">Milestone 3 · guidance sweep</span>
+  <h2>Guidance is the strongest dial we tested</h2>
+  <p>The tuned setting (Euler-ancestral, 30 steps) re-rendered on 200 captions at six guidance scales, same seed per caption. Slide g and pick a caption.</p>
+  <div class="row"><label for="gSlide">g =</label><input type="range" id="gSlide" min="0" max="5" step="1" value="3" style="width:min(320px,60vw)"><b id="gVal" class="num"></b></div>
+  <div class="chips" id="gCaps"></div>
+  <div class="grid2" style="margin-top:14px">
+    <div><div class="imgrow" id="gImgs" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
+    <div><dl class="readout" id="gRead"></dl><p id="gText"></p>
+      <div class="fig" style="min-height:220px"><svg id="gSvg" role="img" aria-label="FID and CLIP score against guidance"></svg></div></div>
+  </div>
+  <p class="note">At g = 15 we also applied guidance rescale 0.7, which counters over-saturation, so that point changes two settings at once. FID here is computed on N = 200, so it is only comparable inside this sweep.</p>
+</div></section>
+
+<section class="band" id="training"><div class="wrap">
+  <span class="tag m3">Milestone 3 · the one thing we trained</span>
+  <h2>Teaching BERT and GPT-2 to speak CLIP</h2>
+  <p>SD 1.5 only understands CLIP's 77 × 768 grid. To test language-only encoders we trained a small adapter (a linear layer, two Transformer layers, a linear output; 15.4 M parameters) that maps BERT or GPT-2 token states into that grid. Everything else stays frozen. The adapter learns through SD's own denoising loss. Press play to run the loop.</p>
+  <div class="row"><button class="on" data-enc="bert">BERT adapter</button><button data-enc="gpt2">GPT-2 adapter</button><button class="go" id="trainPlay">▶ Run training loop</button><span class="num hint" id="trainStep"></span></div>
+  <div class="grid2">
+    <div class="fig loop" style="min-height:360px"><svg id="loopSvg" viewBox="0 0 640 380" role="img" aria-label="Adapter training loop"></svg></div>
+    <div><h3 id="loopTitle">Ready</h3><p id="loopText">The adapter's output layer starts at zero and is added to the empty-prompt embedding, so at step 0 the UNet sees exactly "no caption" and training only learns the difference.</p>
+      <dl class="readout" id="trainRead"></dl></div>
+  </div>
+  <h3 style="margin-top:20px">How far did it get? Validation denoising loss on 100 held-out captions</h3>
+  <div class="gauge" id="gauge"><div class="ax"></div></div>
+  <p class="hint" id="gaugeText"></p>
+  <figure style="margin:14px 0 0"><img id="adSamples" alt="Adapter samples during training" style="width:100%;border-radius:10px;border:1px solid var(--line)"><figcaption class="hint">Samples saved during training at steps 0, 500, 1,500 and 3,000 (from the training notebook).</figcaption></figure>
+</div></section>
+
+<section class="band alt" id="scores"><div class="wrap">
+  <span class="tag m3">Milestone 3 · evaluation</span>
+  <h2>Seven configurations, 500 captions, three scores</h2>
+  <div class="grid3">
+    <div class="card"><h3>FID ↓ realism of the set</h3><p>Runs every image through Inception-v3, takes its 2,048-number feature vector, and compares the mean and spread of our images' features with 3,000 real COCO photos. Lower = our set of images looks statistically like real photos. Small N inflates it, so compare only within a block.</p></div>
+    <div class="card"><h3>IS ↑ confident and varied</h3><p>Inception Score asks: is each image confidently one thing (a clear zebra), and do the images together cover many things? Higher is better. Reported as mean ± std over 10 splits. Real photos get 16.9 on our 500.</p></div>
+    <div class="card"><h3>CLIP score ↑ follows the caption</h3><p>Cosine similarity between the image and its caption in CLIP ViT-B/32. We used B/32 on purpose: none of our models is conditioned on it, so the judge is not a contestant. Real photos score 0.306.</p></div>
+  </div>
+  <div class="row" style="margin-top:20px" id="metricTabs"></div>
+  <div class="bars" id="metricBars"></div>
+  <div class="grid2" style="margin-top:24px">
+    <div><h3>Realism against alignment</h3><div class="row" id="scatTabs"></div><div class="fig" style="min-height:340px"><svg id="scatSvg" role="img" aria-label="FID against CLIP score"></svg></div><p class="hint">Left is more realistic, right follows the caption better; circle area = seconds per image. No configuration wins both.</p></div>
+    <div><h3>Per-image CLIP scores</h3><div class="row"><select id="histSel" aria-label="Configuration"></select></div><div class="fig" style="min-height:260px"><svg id="histSvg" role="img" aria-label="Histogram of CLIP scores"></svg></div><p class="hint">Grey outline = real photos. Scores below 0.25 are mostly text in images, brands or vague captions.</p></div>
+  </div>
+  <h3 style="margin-top:20px">Ranking (average of the three metric ranks)</h3>
+  <div class="scroll"><table id="rankTable"></table></div>
+  <h3 style="margin-top:26px">Same caption, same seed, every configuration</h3>
+  <div class="chips" id="galCaps"></div>
+  <div class="gal" id="gal" style="margin-top:12px"></div>
+</div></section>
+
+<section class="band" id="decisions"><div class="wrap">
+  <h2>Decisions we made, and what each one cost or bought</h2>
+  <div class="dec" id="decs"></div>
+</div></section>
+
+<section class="band alt" id="findings"><div class="wrap">
+  <h2>Three findings</h2>
+  <div class="grid3">
+    <div class="card"><h3>1 · The sampler is a cheap win</h3><p>Euler-ancestral at 30 steps gave the best caption alignment (0.316) in 39% less time than the default PNDM at 50 steps. Its FID is 2.9 points worse, within what we treat as inconclusive at N = 500. It is our final configuration.</p></div>
+    <div class="card"><h3>2 · Guidance matters most</h3><p>g = 1 is unusable (FID 155.9, CLIP 0.271). g = 3 gives the best realism, g = 5 the best alignment; past 5 more guidance only adds saturation and FID.</p></div>
+    <div class="card"><h3>3 · CLIP is hard to replace</h3><p>A BERT adapter matches CLIP's FID (84.0 vs 83.9) but loses alignment (0.276); GPT-2 does worse (0.228). Contrastive image–text training, not architecture, is what SD needs from its encoder.</p></div>
+  </div>
+  <h3 style="margin-top:24px">Where it ran</h3>
+  <div class="scroll"><table id="computeTable"></table></div>
+  <p class="note">Limitations: one image per caption and one seed, so no FID confidence intervals; FID strongly biased at N = 500/200; CLIP score can reward the wrong composition; no human evaluation; COCO captions only.</p>
+</div></section>
+
+<footer><div class="wrap">Built from <span class="mono">outputs/tables</span>, <span class="mono">outputs/milestone_2_*</span>, <span class="mono">results/milestone_3</span> and <span class="mono">docs/final_report.pdf</span>. Regenerate the data with <span class="mono">python explainer/build_assets.py</span>.</div></footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
