@@ -1,11 +1,21 @@
 """Text-to-image demo: type a prompt, pick a model, see the image.
 
 Run from anywhere:  python demo/app.py
+On Kaggle: paste this file into one cell of a GPU (T4) notebook with Internet on, attach a dataset
+holding outputs/milestone_3/ (at least adapter/*.pt), run the cell, open the printed gradio.live link.
 Delete the whole demo/ folder to remove it; nothing else in the repo depends on it.
 Settings below are copied from the milestone 3 notebooks.
 """
 import os
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+ON_KAGGLE = Path("/kaggle/input").is_dir()
+if ON_KAGGLE:  # Kaggle's image lacks these; locally uv installs them
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gradio", "torch-fidelity"], check=True)
 
 import gradio as gr
 import numpy as np
@@ -20,9 +30,33 @@ from torchmetrics.image.inception import InceptionScore
 from torchmetrics.multimodal.clip_score import CLIPScore
 from transformers import AutoModel, AutoTokenizer, BertTokenizer, CLIPTokenizer
 
-M3 = Path(__file__).resolve().parent.parent / "outputs" / "milestone_3"
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+# https://www.kaggle.com/datasets/kudupudinikhil/milestone-4-dataset (milestone_3_kaggle.zip: adapter/ + tables/)
+KAGGLE_M3 = Path("/kaggle/input/datasets/kudupudinikhil/milestone-4-dataset/milestone_3")
+
+
+def find_m3():
+    # M3_DIR wins; else the repo's outputs/; else, on Kaggle, wherever an attached dataset holds the adapters
+    if os.environ.get("M3_DIR"):
+        return Path(os.environ["M3_DIR"])
+    if "__file__" in globals():  # undefined when pasted into a notebook cell
+        local = Path(__file__).resolve().parent.parent / "outputs" / "milestone_3"
+        if local.is_dir():
+            return local
+    if KAGGLE_M3.is_dir():
+        return KAGGLE_M3
+    hits = sorted(Path("/kaggle/input").glob("**/adapter/bert_to_clip.pt")) if ON_KAGGLE else []
+    return hits[0].parent.parent if hits else Path("outputs/milestone_3")
+
+
+M3 = find_m3()
+print(f"milestone 3 outputs: {M3} ({'found' if M3.is_dir() else 'missing: adapters and gallery disabled'})")
+DEVICE = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 DTYPE = torch.float16 if DEVICE.type == "cuda" else torch.float32
+N_GPU = torch.cuda.device_count()
+# SD 1.5 + adapters on GPU 0; LDM / aMUSEd on GPU 1 when there is one (Kaggle's 2x T4), so both halves run at once
+OTHER_DEVICE = torch.device("cuda:1") if N_GPU > 1 else DEVICE
+# every model fits in VRAM at once (~2x16 GB, or one 16 GB card); 8 GB cards keep one of LDM/aMUSEd at a time
+ROOMY = N_GPU > 1 or (N_GPU == 1 and torch.cuda.get_device_properties(0).total_memory > 12e9)
 SD_REPOS = ["stable-diffusion-v1-5/stable-diffusion-v1-5", "sd-legacy/stable-diffusion-v1-5",
             "CompVis/stable-diffusion-v1-4"]
 CLIP_REPO, MAX_TOKENS, GUIDANCE = "openai/clip-vit-large-patch14", 77, 7.5
@@ -91,23 +125,28 @@ def get_sd():
 
 def get_other(kind):
     if kind not in _other:
-        _other.clear()  # keep one extra pipeline at most; 8 GB cards spill to system RAM and crawl otherwise
-        if DEVICE.type == "cuda":
-            torch.cuda.empty_cache()
+        if not ROOMY:
+            _other.clear()  # keep one extra pipeline at most; 8 GB cards spill to system RAM and crawl otherwise
+            if DEVICE.type == "cuda":
+                torch.cuda.empty_cache()
         cls, repo = (LDMTextToImagePipeline, LDM_REPO) if kind == "ldm" else (AmusedPipeline, AMUSED_REPO)
-        p = cls.from_pretrained(repo, torch_dtype=DTYPE).to(DEVICE)
+        p = cls.from_pretrained(repo, torch_dtype=DTYPE).to(OTHER_DEVICE)
         p.set_progress_bar_config(disable=True)
         _other[kind] = p
     return _other[kind]
 
 
 def preload():
-    # SD 1.5 + both adapters stay resident; LDM/aMUSEd load on first pick (one at a time)
+    # SD 1.5 + both adapters stay resident; LDM/aMUSEd too when ROOMY, else they load on first pick (one at a time)
     get_sd()
     for cfg in MODELS.values():
         if cfg["kind"] == "adapter":
             adapter_embeds("warm up", cfg)
-    print("all models loaded")
+        elif cfg["kind"] in ("ldm", "amused") and ROOMY:
+            get_other(cfg["kind"])
+    for i in range(N_GPU):
+        print(f"cuda:{i} {torch.cuda.memory_allocated(i) / 1e9:.1f} GB allocated")
+    print("all models loaded" if ROOMY else "SD + adapters loaded; LDM/aMUSEd load on first use")
 
 
 def clip_embeds(prompt, layer):
@@ -118,7 +157,8 @@ def clip_embeds(prompt, layer):
         out = enc(input_ids=ids, output_hidden_states=True)
         if layer == "last":
             return out.last_hidden_state
-        return enc.text_model.final_layer_norm(out.hidden_states[-2])
+        # transformers 4 nests the layer norm under .text_model; transformers 5 does not (same as the notebooks)
+        return getattr(enc, "text_model", enc).final_layer_norm(out.hidden_states[-2])
 
 
 def adapter_embeds(prompt, cfg):
@@ -144,7 +184,7 @@ def generate(prompt, model_name, seed):
     cfg = MODELS[model_name]
     gen = torch.Generator(device="cpu").manual_seed(int(seed))
     if cfg["kind"] in ("sd", "adapter"):
-        if _other:
+        if _other and not ROOMY:
             _other.clear()
             torch.cuda.empty_cache() if DEVICE.type == "cuda" else None
         pipe = get_sd()
@@ -206,11 +246,18 @@ if (M3 / "tables" / "m3_metrics.csv").is_file():
 
 
 @torch.no_grad()
-def generate_and_score(prompt, model_name, seed, history):
-    img = generate(prompt, model_name, seed).convert("RGB")
-    clip, inception = get_judge()
+def clip_score(img, prompt):
+    clip, _ = get_judge()
     native = torch.from_numpy(np.array(img)).permute(2, 0, 1)
     score, _ = _clip_score_update([native], [prompt.strip()], clip.model, clip.processor)
+    return float(score) / 100
+
+
+@torch.no_grad()
+def generate_and_score(prompt, model_name, seed, history):
+    img = generate(prompt, model_name, seed).convert("RGB")
+    _, inception = get_judge()
+    score = clip_score(img, prompt)
     small = img if img.size == (COMMON_RES, COMMON_RES) else img.resize((COMMON_RES, COMMON_RES), Image.BICUBIC)
     imgs = history.get(model_name, []) + [torch.from_numpy(np.array(small)).permute(2, 0, 1)]
     history = {**history, model_name: imgs}
@@ -219,7 +266,7 @@ def generate_and_score(prompt, model_name, seed, history):
     inception.reset()
     inception.update(torch.stack(imgs).float().div(255))
     is_mean = float(inception.compute()[0])
-    lines = [f"**CLIP score** (this image vs. prompt, ViT-B/32): **{float(score) / 100:.4f}**",
+    lines = [f"**CLIP score** (this image vs. prompt, ViT-B/32): **{score:.4f}**",
              f"**Inception Score** ({len(imgs)} image(s) from this model this session): **{is_mean:.2f}**"
              + (" - generate more to make this meaningful; a single image always gives 1.00" if len(imgs) < 2 else "")]
     b = BENCH.get(MODELS[model_name]["config"])
@@ -228,6 +275,29 @@ def generate_and_score(prompt, model_name, seed, history):
                      f"IS {b['IS_mean']:.2f} ± {b['IS_std']:.2f}, FID {b['FID']:.1f}. IS from a few images runs far "
                      "lower than from 500, so compare CLIP per image and IS only loosely.")
     return img, "\n\n".join(lines), history
+
+
+def compare_all(prompt, seed):
+    # every model, same prompt and seed; the SD family (GPU 0) and LDM/aMUSEd (GPU 1) run in parallel threads
+    if not (prompt or "").strip():
+        raise gr.Error("Type a prompt first.")
+
+    def run(names):
+        out = {}
+        for n in names:
+            t = time.perf_counter()
+            out[n] = (generate(prompt, n, seed).convert("RGB"), time.perf_counter() - t)
+        return out
+
+    sd_family = [n for n, c in MODELS.items() if c["kind"] in ("sd", "adapter")]
+    rest = [n for n in MODELS if n not in sd_family]
+    if OTHER_DEVICE != DEVICE:
+        with ThreadPoolExecutor(2) as ex:
+            a, b = ex.submit(run, sd_family), ex.submit(run, rest)
+            done = {**a.result(), **b.result()}
+    else:
+        done = run(list(MODELS))
+    return [(done[n][0], f"{n} · CLIP {clip_score(done[n][0], prompt):.3f} · {done[n][1]:.1f} s") for n in MODELS]
 
 
 # ---- gallery of already-rendered images (no GPU needed) ----
@@ -265,6 +335,15 @@ with gr.Blocks(title="Text-to-image models") as demo:
         for c in (prompt, model):
             c.change(token_info, [prompt, model], limit)
         demo.load(token_info, [prompt, model], limit)
+    with gr.Tab("Compare all models"):
+        gr.Markdown(f"Every model on one prompt and seed. GPUs: **{N_GPU}**"
+                    + (" - SD family on cuda:0, LDM/aMUSEd on cuda:1, in parallel." if OTHER_DEVICE != DEVICE else "."))
+        with gr.Row():
+            c_prompt = gr.Textbox(label="Prompt", value="a dog sitting on a couch next to a window", scale=4)
+            c_seed = gr.Number(value=42, precision=0, label="Seed", scale=1)
+        c_go = gr.Button("Generate with all models", variant="primary")
+        c_gal = gr.Gallery(label="Results (CLIP score vs. prompt, seconds per image)", columns=4, height=640)
+        c_go.click(compare_all, [c_prompt, c_seed], c_gal)
     with gr.Tab("Saved renders (milestone 3)", visible=bool(GALLERY)):
         idx = gr.Slider(0, 499, value=0, step=1, label="Caption index")
         which = gr.CheckboxGroup(list(GALLERY), value=list(GALLERY)[:5], label="Configs")
@@ -276,4 +355,4 @@ with gr.Blocks(title="Text-to-image models") as demo:
 if __name__ == "__main__":
     if os.environ.get("PRELOAD", "1") == "1":
         preload()
-    demo.launch()  # pass share=True for a public link
+    demo.launch(share=ON_KAGGLE)  # Kaggle opens no ports, so it needs the public gradio.live tunnel
