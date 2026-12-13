@@ -230,3 +230,4 @@ outputs/
 !docs/final_report.pdf
 !docs/final_report.docx
 app/*
+!docs/final_presentation.pdf

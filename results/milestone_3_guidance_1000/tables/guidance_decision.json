@@ -1,0 +1,24 @@
+{
+  "N": 1000,
+  "reference": "sweep_g7.5",
+  "best_clip": "sweep_g15",
+  "clip_tied_with_best": [
+    "sweep_g5",
+    "sweep_g7.5",
+    "sweep_g11",
+    "sweep_g15"
+  ],
+  "lowest_fid_among_tied": "sweep_g5",
+  "candidate_fid_diff_vs_7.5": [
+    -3.355246704675835,
+    -4.201087384403517,
+    -2.289108002637828
+  ],
+  "choice": "sweep_g5",
+  "guidance": 5.0,
+  "bootstrap": {
+    "clip_draws": 5000,
+    "fid_draws": 50,
+    "seed": 42
+  }
+}

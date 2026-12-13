@@ -60,10 +60,11 @@ ROOMY = N_GPU > 1 or (N_GPU == 1 and torch.cuda.get_device_properties(0).total_m
 SD_REPOS = ["stable-diffusion-v1-5/stable-diffusion-v1-5", "sd-legacy/stable-diffusion-v1-5",
             "CompVis/stable-diffusion-v1-4"]
 CLIP_REPO, MAX_TOKENS, GUIDANCE = "openai/clip-vit-large-patch14", 77, 7.5
+SD_GUIDANCE = 5.0  # SD 1.5 and its adapters: best FID at equal CLIP in the 1000-caption guidance sweep; LDM/aMUSEd keep 7.5
 LDM_REPO, AMUSED_REPO = "CompVis/ldm-text2im-large-256", "amused/amused-256"
 JUDGE_REPO, COMMON_RES = "openai/clip-vit-base-patch32", 256  # same judge and IS resolution as the evaluation notebook
 
-# name -> settings (same values as milestone-3-render-models / train-*-adapter notebooks);
+# name -> settings (same values as 05_milestone_3_render_models / 07-08 train_*_adapter notebooks);
 # config = the row name in outputs/milestone_3/tables/m3_metrics.csv
 MODELS = {
     "SD 1.5 baseline (PNDM, 50 steps)": dict(kind="sd", sampler="pndm", steps=50, layer="last", config="sd_baseline"),
@@ -82,7 +83,7 @@ MODELS = {
 MODELS = {k: v for k, v in MODELS.items() if v["kind"] != "adapter" or (M3 / "adapter" / v["weights"]).is_file()}
 
 
-class TextToClip(nn.Module):  # copied from milestone-3-train-*-adapter; keys must match the .pt files
+class TextToClip(nn.Module):  # copied from notebooks 07/08 (train_*_adapter); keys must match the .pt files
     def __init__(self, dim=768, layers=2, heads=8):
         super().__init__()
         self.inp = nn.Sequential(nn.LayerNorm(dim), nn.Linear(dim, dim))
@@ -197,7 +198,7 @@ def generate(prompt, model_name, seed):
             cond, neg = adapter_embeds(prompt, cfg)  # negative = the adapter's empty-prompt base
         lat = torch.randn((1, 4, 64, 64), generator=gen).to(DEVICE, DTYPE)
         return pipe(prompt_embeds=cond.to(DTYPE), negative_prompt_embeds=neg.to(DTYPE), latents=lat,
-                    generator=gen, num_inference_steps=steps, guidance_scale=GUIDANCE,
+                    generator=gen, num_inference_steps=steps, guidance_scale=SD_GUIDANCE,
                     height=512, width=512).images[0]
     p = get_other(cfg["kind"])
     if cfg["kind"] == "ldm":

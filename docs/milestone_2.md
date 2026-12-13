@@ -229,9 +229,9 @@ Each imports the same `src/modules`, writes to `data/processed/` and `outputs/`,
 
 | Notebook | Contents |
 |---|---|
-| `milestone_2_encoders.ipynb` | CLIP / BERT / GPT-2 metrics — no generation |
-| `milestone_2_sd15.ipynb` | integration, baseline, CFG + sampler + schedule sweep |
-| `milestone_2_comparison.ipynb` | LDM-BERT and aMUSEd on the same prompts |
+| `03_milestone_2_encoders.ipynb` | CLIP / BERT / GPT-2 metrics — no generation |
+| `02_milestone_2_sd15.ipynb` | integration, baseline, CFG + sampler + schedule sweep |
+| `04_milestone_2_comparison.ipynb` | LDM-BERT and aMUSEd on the same prompts |
 | `milestone_2_adapter.ipynb` *(optional)* | train the BERT→CLIP adapter |
 
 New config values to add to `src/config.py`: the CFG and step grids, the sampler list, the fixed prompt
