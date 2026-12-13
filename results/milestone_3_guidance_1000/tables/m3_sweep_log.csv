@@ -1,0 +1,7 @@
+config,model,encoder,sampler,steps,guidance,resolution,n_images,seconds_total,sec_per_image,peak_vram_gb
+sweep_g1,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 last layer,euler_a,30,1.0,512,1000,2788.9,2.789,2.62
+sweep_g2,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 last layer,euler_a,30,2.0,512,1000,5045.4,5.045,2.62
+sweep_g5,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 last layer,euler_a,30,5.0,512,1000,5044.6,5.045,2.62
+sweep_g7.5,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 last layer,euler_a,30,7.5,512,1000,5043.4,5.043,2.62
+sweep_g11,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 last layer,euler_a,30,11.0,512,1000,5042.4,5.042,2.62
+sweep_g15,stable-diffusion-v1-5/stable-diffusion-v1-5,CLIP ViT-L/14 last layer,euler_a,30,15.0,512,1000,5036.3,5.036,2.62
